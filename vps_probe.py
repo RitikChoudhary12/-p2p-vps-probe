@@ -165,12 +165,16 @@ def wss_probe(duration: float) -> None:
                     continue
                 log = params.get("result") or {}
                 key = "%s:%s" % (log.get("blockNumber"), log.get("logIndex"))
-                ts_ms = log.get("blockTimestampMs")
-                if ts_ms is None and log.get("blockTimestamp") is not None:
-                    try:
-                        ts_ms = int(str(log["blockTimestamp"]), 16) * 1000
-                    except Exception:
-                        ts_ms = None
+                ms_raw = log.get("blockTimestampMs")
+                sec_raw = log.get("blockTimestamp")
+                ts_ms = None
+                try:
+                    if ms_raw is not None:
+                        ts_ms = int(ms_raw, 0) if isinstance(ms_raw, str) else int(ms_raw)
+                    elif sec_raw is not None:
+                        ts_ms = (int(sec_raw, 0) if isinstance(sec_raw, str) else int(sec_raw)) * 1000
+                except Exception:
+                    ts_ms = None
                 arrived_wall_ms = time.time() * 1000.0
                 with lock:
                     if key not in records[name]:
