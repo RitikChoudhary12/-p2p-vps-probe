@@ -1,0 +1,25 @@
+name: vps-probe
+
+on:
+  workflow_dispatch:
+    inputs:
+      duration:
+        description: "WSS capture seconds"
+        default: "75"
+        required: false
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install deps
+        run: pip install requests websocket-client
+      - name: Run probe
+        env:
+          ALCHEMY_WSS: ${{ secrets.ALCHEMY_WSS }}
+        run: python vps_probe.py --duration "${{ inputs.duration }}"
